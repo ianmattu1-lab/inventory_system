@@ -20,7 +20,7 @@ $products = run_query($conn, "SELECT p.*, c.name AS category_name FROM products 
   <h3 class="mb-0">Inventory</h3>
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-danger" href="ac/export_pdf.php">Download Valuation &amp; Low-Stock PDF</a>
-    <-- export filtered or full inventory to Excel -->
+    <!-- export filtered or full inventory to Excel -->
     <form class="d-flex gap-2" action="ac/export_excel.php" method="get">
       <select name="category_id" class="form-select">
         <option value="">All categories</option>
