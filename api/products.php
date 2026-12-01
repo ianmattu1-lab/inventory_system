@@ -45,7 +45,7 @@ function save_image() {
 }
 
 try {
-    require_once __DIR__ . '/../core/db.php';
+    require_once __DIR__ . '/../php/core/db.php';
 
     $method = $_SERVER['REQUEST_METHOD'];
     //allow POST with _method=PUT on POST requests when uploading files
