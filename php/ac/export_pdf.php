@@ -5,11 +5,11 @@ include __DIR__ . '/../core/db.php';
 require __DIR__ . '/../../vendor/autoload.php';
 
 $root = __DIR__ . '/../../';
-
+//gets products with category names, showing low stock items first
 $products = run_query($conn, "SELECT p.*, c.name AS category_name FROM products p
         JOIN categories c ON p.category_id = c.id
         ORDER BY (p.quantity < p.min_stock_threshold) DESC, p.name")->get_result();
-
+//start building the HTML for the PDF
 $html = '
 <style>
   body { font-family: sans-serif; font-size: 10pt; }
@@ -23,25 +23,25 @@ Generated: ' . date('Y-m-d H:i') . '<br>
 By: ' . h($_SESSION['full_name']) . '</p>
 <table>
 <tr><th>Image</th><th>SKU</th><th>Product</th><th>Category</th><th>Unit price</th><th>Qty (min)</th><th>Subtotal</th></tr>';
-
+//loops through each product, calculates the total and builds table rows
 $grand_total = 0;
 while ($p = $products->fetch_assoc()) {
     $subtotal = $p['unit_price'] * $p['quantity'];
     $grand_total += $subtotal;
 
-    // Highlight low-stock rows
+    //highlights low stock rows in light red
     $style = '';
     if ($p['quantity'] < $p['min_stock_threshold']) {
         $style = ' style="background-color: #fde2e2;"';
     }
 
-    // Thumbnail (only if the file exists)
+    //add img thumbnail if it exists
     $img = '-';
     $file = $p['image_path'] ? realpath($root . $p['image_path']) : false;
     if ($file) {
         $img = '<img src="' . $file . '" width="40" height="40">';
     }
-
+    //escape text with h() for safe HTML rendering
     $html .= '<tr' . $style . '>
         <td>' . $img . '</td>
         <td>' . h($p['sku']) . '</td>
@@ -52,7 +52,7 @@ while ($p = $products->fetch_assoc()) {
         <td>$' . number_format($subtotal, 2) . '</td>
       </tr>';
 }
-
+//adds a final row for the grand total
 $html .= '<tr>
     <td colspan="6" align="right"><b>Grand Total Valuation</b></td>
     <td><b>$' . number_format($grand_total, 2) . '</b></td>
