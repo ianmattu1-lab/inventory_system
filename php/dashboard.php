@@ -1,18 +1,18 @@
 <?php
 include 'core/header.php';
 
-//kpi numbers
+//gets main summary counts and total inventory value
 $kpi = run_query($conn, "SELECT COUNT(*) AS total,
         COALESCE(SUM(unit_price * quantity), 0) AS total_value,
         COALESCE(SUM(quantity < min_stock_threshold), 0) AS low_count,
         COALESCE(SUM(quantity = 0), 0) AS out_count
         FROM products")->get_result()->fetch_assoc();
-
+//counts total categories and stock actions logged today
 $cat_total = run_query($conn, "SELECT COUNT(*) AS n FROM categories")->get_result()->fetch_assoc()['n'];
 $today_total = run_query($conn, "SELECT COUNT(*) AS n FROM stock_logs WHERE DATE(created_at) = CURDATE()")
                ->get_result()->fetch_assoc()['n'];
 
-//stock value per category (for the bar panel)
+//calculates total stock value per category (for the bar panel)
 $by_cat = [];
 $res = run_query($conn, "SELECT c.name, COALESCE(SUM(p.unit_price * p.quantity), 0) AS val
         FROM categories c LEFT JOIN products p ON p.category_id = c.id
@@ -23,19 +23,20 @@ while ($row = $res->fetch_assoc()) {
     if ($row['val'] > $max_val) { $max_val = $row['val']; }
 }
 
-//recent activity
+//gets the 6 most recent stock log entries with product and user info
 $recent = run_query($conn, "SELECT l.*, p.name AS product_name, u.full_name
         FROM stock_logs l
         JOIN products p ON l.product_id = p.id
         JOIN users u ON l.user_id = u.id
         ORDER BY l.created_at DESC, l.id DESC LIMIT 6")->get_result();
 
-//low stock table
+//gets all products that are below their minimum stock threshold
 $low_items = run_query($conn, "SELECT p.*, c.name AS category_name FROM products p
         JOIN categories c ON p.category_id = c.id
         WHERE p.quantity < p.min_stock_threshold ORDER BY p.quantity ASC")->get_result();
 ?>
 
+<!-- page title and current date -->
 <div class="page-head">
   <div>
     <h3 class="mb-1">Dashboard</h3>
@@ -50,6 +51,7 @@ $low_items = run_query($conn, "SELECT p.*, c.name AS category_name FROM products
     <div class="portlet">
       <div class="portlet-header">Reminders</div>
       <div class="portlet-body py-2">
+        <!-- quick status counters that link to related pages -->
         <a class="reminder" href="products.php">
           <span class="reminder-bar red"></span>
           <span class="reminder-num"><?php echo $kpi['low_count']; ?></span>
@@ -76,6 +78,7 @@ $low_items = run_query($conn, "SELECT p.*, c.name AS category_name FROM products
 
   <!-- MIDDLE: Tiles, KPIs, category value -->
   <div class="col-xl-6 col-lg-8">
+    <!-- quick navigation tiles and report downloads -->
     <div class="portlet mb-3">
       <div class="portlet-header">Shortcuts</div>
       <div class="portlet-body">
@@ -90,6 +93,7 @@ $low_items = run_query($conn, "SELECT p.*, c.name AS category_name FROM products
       </div>
     </div>
 
+    //<!-- main KPI summary cards -->
     <div class="portlet mb-3">
       <div class="portlet-header">Key Performance Indicators</div>
       <div class="portlet-body">
@@ -107,6 +111,7 @@ $low_items = run_query($conn, "SELECT p.*, c.name AS category_name FROM products
       </div>
     </div>
 
+    <!-- horizontal bar chart showing stock value by category -->
     <div class="portlet">
       <div class="portlet-header">Stock value by category</div>
       <div class="portlet-body">
@@ -126,6 +131,7 @@ $low_items = run_query($conn, "SELECT p.*, c.name AS category_name FROM products
     <div class="portlet">
       <div class="portlet-header">Recent activity <a href="logs.php" class="small text-decoration-none">View all</a></div>
       <div class="portlet-body py-2">
+        <!-- shows latest product stock changes and who made them -->
         <?php while ($r = $recent->fetch_assoc()) { ?>
           <div class="activity-item">
             <strong><?php echo h($r['product_name']); ?></strong>
@@ -145,6 +151,7 @@ $low_items = run_query($conn, "SELECT p.*, c.name AS category_name FROM products
   <table class="table">
     <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Qty</th><th>Min</th></tr></thead>
     <tbody>
+      <!-- list every product that needs restocking -->
     <?php while ($p = $low_items->fetch_assoc()) { ?>
       <tr>
         <td><?php echo h($p['sku']); ?></td>
