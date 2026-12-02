@@ -31,7 +31,6 @@ function save_image() {
     if (!isset($_FILES['image']) || $_FILES['image']['error'] != 0) {
         return null;
     }
-}
     //allows only JPG, PNG, or WEBP images and limits size to 5MB
     $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
     if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
@@ -43,7 +42,7 @@ function save_image() {
     $path = 'uploads/products/item_' . time() . rand(100, 999) . '.' . $ext;
     move_uploaded_file($_FILES['image']['tmp_name'], '../' . $path);
     return $path;
-
+}
 
 try {
     require_once __DIR__ . '/../php/core/db.php';
