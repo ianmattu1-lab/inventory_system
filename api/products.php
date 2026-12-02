@@ -31,6 +31,7 @@ function save_image() {
     if (!isset($_FILES['image']) || $_FILES['image']['error'] != 0) {
         return null;
     }
+}
     //allows only JPG, PNG, or WEBP images and limits size to 5MB
     $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
     if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
