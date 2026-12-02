@@ -42,7 +42,7 @@ function save_image() {
     $path = 'uploads/products/item_' . time() . rand(100, 999) . '.' . $ext;
     move_uploaded_file($_FILES['image']['tmp_name'], '../' . $path);
     return $path;
-}
+
 
 try {
     require_once __DIR__ . '/../php/core/db.php';

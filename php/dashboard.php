@@ -93,7 +93,7 @@ $low_items = run_query($conn, "SELECT p.*, c.name AS category_name FROM products
       </div>
     </div>
 
-    //<!-- main KPI summary cards -->
+    <!-- main KPI summary cards -->
     <div class="portlet mb-3">
       <div class="portlet-header">Key Performance Indicators</div>
       <div class="portlet-body">
